@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Financial & Administrative Guide</title>
+    <!-- Chosen Palette: Charcoal & Emerald (Deep black/zinc background, vibrant emerald green accents) -->
+    <!-- Application Structure Plan: A single-page application with a fixed top navigation bar for smooth scrolling to four main content sections: Banking, Tax, Employment, and NIT Scheme. This structure is intuitive and mirrors the report's logical grouping. Section 2 (Tax) uses JS-powered tabs for sub-categories. Section 4 (NIT) is enhanced with an interactive allowance calculator and a bar chart for high user engagement and understanding. This design transforms a static glossary into an exploratory tool. -->
+    <!-- Visualization & Content Choices: Report Info: All sections (Banking, Tax, Employment) are tables/lists of terms. Goal: Inform. Presentation: Styled HTML cards and lists for clarity. Interaction: Main navigation. Justification: Better readability than dense tables. Report Info: Section 4 (NIT Allowance Schedule). Goal: Inform & Compare. Viz: Chart.js Bar Chart. Interaction: Visual comparison of brackets. Justification: Clearly visualizes the quantitative data. Report Info: Section 4 (NIT Logic). Goal: Engage & Personalize. Presentation: Interactive Calculator (HTML input + JS logic). Interaction: User inputs earnings, gets allowance. Justification: Adds significant utility and "wow" factor by personalizing the data. CONFIRMATION: NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        /* Emerald colors for the active tab for contrast (Replaced Blue) */
+        .tab-btn.active {
+            border-bottom-color: #34d399; /* emerald-400 */
+            color: #10b981; /* emerald-500 */
+            font-weight: 600;
+        }
+        .tab-btn {
+            border-bottom-width: 2px;
+            border-bottom-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-200 font-sans leading-relaxed">
+
+    <!-- Header & Navigation (Charcoal Background) -->
+    <header class="bg-zinc-900 shadow-2xl sticky top-0 z-50">
+        <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-2xl font-bold text-emerald-400">Financial Guide</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#banking" class="text-gray-300 hover:text-emerald-400 px-3 py-2 rounded-md text-sm font-medium">🏦 Banking</a>
+                        <a href="#tax" class="text-gray-300 hover:text-emerald-400 px-3 py-2 rounded-md text-sm font-medium">📄 Compliance & Tax</a>
+                        <a href="#employment" class="text-gray-300 hover:text-emerald-400 px-3 py-2 rounded-md text-sm font-medium">💼 Employment</a>
+                        <a href="#nit" class="text-gray-300 hover:text-emerald-400 px-3 py-2 rounded-md text-sm font-medium">💰 NIT Scheme</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md border-zinc-700 bg-zinc-800 text-gray-200 shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                        <option value="#banking">Banking</option>
+                        <option value="#tax">Tax</option>
+                        <option value="#employment">Employment</option>
+                        <option value="#nit">NIT Scheme</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- Section 1: Banking -->
+        <section id="banking" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-emerald-300 mb-2">1. Account Management and Essential Banking Terms</h2>
+            <p class="text-lg text-gray-400 mb-8">This section covers the basics of bank accounts, associated costs, and branch identification.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Saving Account</h3>
+                    <p class="text-gray-300">An account that yields <strong>interest</strong> on the balance.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Current Account</h3>
+                    <p class="text-gray-300">An operational account for which you pay a <strong>service charge</strong> or <strong>monthly maintenance fee</strong> to keep opened.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Waiver</h3>
+                    <p class="text-gray-300">A customer who has a service fee <strong>waived</strong> (removed) by the bank, often contingent upon bringing significant <strong>investments</strong>.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Sort Code / Branch Number</h3>
+                    <p class="text-gray-300">The unique numerical identifier for a specific bank branch.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Bank Officer / Bank Clerk</h3>
+                    <p class="text-gray-300">A staff member responsible for handling customer accounts and processing <strong>his transaction</strong> (a customer's transaction).</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Bank account details</h3>
+                    <p class="text-gray-300">Information required for financial operations, such as receiving a <strong>Credit to the employee’s bank account on a monthly basis</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Tax -->
+        <section id="tax" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-emerald-300 mb-2">2. Individual & Corporate Compliance: Registration and Taxation</h2>
+            <p class="text-lg text-gray-400 mb-8">This covers the required documentation, taxpayer identification, and core corporate tax systems.</p>
+            
+            <!-- Tab Navigation -->
+            <div class="border-b border-zinc-800 mb-6">
+                <nav class="flex space-x-4" aria-label="Tabs">
+                    <button class="tab-btn active px-4 py-2 text-sm font-medium text-gray-400 hover:text-emerald-300" data-tab="identification">Identification & Docs</button>
+                    <button class="tab-btn px-4 py-2 text-sm font-medium text-gray-400 hover:text-emerald-300" data-tab="filing">Tax Filing Requirements</button>
+                    <button class="tab-btn px-4 py-2 text-sm font-medium text-gray-400 hover:text-emerald-300" data-tab="corporate">Corporate Tax Systems</button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="tax-content" class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                <div class="tab-content" id="identification">
+                    <h3 class="text-2xl font-semibold text-emerald-400 mb-4">Identification and Documentation</h3>
+                    <p class="text-gray-300 mb-4">Before <strong>signing up for our service</strong> or interacting with tax authorities, the following is required:</p>
+                    <ul class="list-disc list-inside space-y-3 text-gray-300">
+                        <li><strong>Your ID (NID)</strong> and the <strong>NIC Number</strong> of the applicant and spouse (if married).</li>
+                        <li><strong>Proof of address</strong>, such as a <strong>utility bill</strong>.</li>
+                        <li><strong>TIN (Tax Identification Number)</strong>: The unique personal identifier used for tax purposes.</li>
+                        <li><strong>Companies will need their registration documents</strong>, including the <strong>Trade Name</strong>, <strong>Name of Registered Person</strong>, <strong>Business Registration Number (BRN)</strong>, and <strong>VAT Registration Number</strong>.</li>
+                    </ul>
+                </div>
+
+                <div class="tab-content hidden" id="filing">
+                    <h3 class="text-2xl font-semibold text-emerald-400 mb-4">Tax Filing Requirements</h3>
+                    <ul class="list-disc list-inside space-y-3 text-gray-300">
+                        <li><strong>Taxpayers</strong> are required to submit their income tax returns.</li>
+                        <li><strong>Personal Income Tax (IRPF)</strong>: The tax levied on individual earnings.</li>
+                        <li><strong>e-Filing Season 2025</strong>: The designated period for electronically submitting <strong>Individual Income Tax Returns</strong>.</li>
+                        <li><strong>Deadline for e-Filing & e-Payment</strong>: <strong>Wednesday 15 October 2025</strong>.</li>
+                        <li><strong>Your User Id and Password</strong> are needed to <strong>File your return electronically</strong> and access services like <strong>e-Appointment</strong> or <strong>Retrieve TAN</strong>.</li>
+                    </ul>
+                </div>
+
+                <div class="tab-content hidden" id="corporate">
+                    <h3 class="text-2xl font-semibold text-emerald-400 mb-4">Corporate Tax Systems</h3>
+                    <ul class="list-disc list-inside space-y-3 text-gray-300">
+                        <li><strong>Corporate Taxation</strong>: The taxation of profits earned <strong>on behalf of a company</strong> or <strong>New Organisations</strong>.</li>
+                        <li><strong>Large Taxpayer</strong>: A classification used by the Revenue Authority for entities with significant tax contributions.</li>
+                        <li><strong>Advance Payment System (APS)</strong>: A requirement for certain taxpayers to remit estimated taxes periodically.</li>
+                        <li><strong>International Taxation</strong>: Rules governing cross-border income and taxes.</li>
+                        <li><strong>Tax Deduction at Source (TDS)</strong>: A mechanism where tax is subtracted from certain payments before they reach the recipient.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Employment -->
+        <section id="employment" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-emerald-300 mb-2">3. Employment, Compensation, and Social Contributions</h2>
+            <p class="text-lg text-gray-400 mb-8">This section addresses the terms related to payroll, income components, and social security.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Employee / Self-Employed</h3>
+                    <p class="text-gray-300">An individual engaged in <strong>Employment</strong> (an <strong>employee</strong>), often contrasted with <strong>A self-employed</strong> person.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Emoluments</h3>
+                    <p class="text-gray-300">The total compensation, including <strong>basic salary</strong>, wages, overtime pay, leave pay, and other allowances in money or money’s worth derived from <strong>employment</strong>.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Total Earnings</h3>
+                    <p class="text-gray-300">The gross amount earned, which may include any annuity, pension, and basic retirement pension received.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Fringe Benefits</h3>
+                    <p class="text-gray-300">Non-wage compensation provided to employees (e.g., company car, health plan).</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Employer’s Registration Number (ERN) / EIN / PAYE Ref</h3>
+                    <p class="text-gray-300">The unique identification number assigned to an <strong>Employer</strong> (<strong>New Employer</strong>) for tax and social contribution purposes, as shown on a payslip. This is also commonly known globally as an <strong>Employer Identification Number (EIN)</strong> or a <strong>PAYE Reference</strong>.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Pay As You Earn (PAYE)</h3>
+                    <p class="text-gray-300">The system for deducting income tax from an employee's salary before it is paid.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Social Contributions (NPF/NSF/CSG)</h3>
+                    <p class="text-gray-300">Mandatory <strong>Social Contributions</strong> (like <strong>NPF / NSF</strong> / <strong>CSG</strong>) deducted from payroll for retirement and social security.</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                    <h3 class="text-xl font-semibold text-emerald-400 mb-2">Employee Declaration Form (EDF)</h3>
+                    <p class="text-gray-300">A compliance form submitted by the employee to their employer.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: NIT -->
+        <section id="nit" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-emerald-300 mb-2">4. Government Support: The Negative Income Tax (NIT) Scheme</h2>
+            <p class="text-lg text-gray-400 mb-8">This program (from **Budget 2017/18**, effective **1st July 2017**) provides financial assistance to low-income earners.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Left Column: Info -->
+                <div class="space-y-6">
+                    <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                        <h3 class="text-2xl font-semibold text-emerald-400 mb-4">Scheme Overview and Eligibility</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-300">
+                            <li><strong>What is NIT?</strong> A system where employees deriving low <strong>basic salary</strong> receive <strong>financial support from Government</strong>.</li>
+                            <li><strong>Eligibility Condition</strong>: The program applies based on the individual's or his spouse's <strong>The net income</strong>, <strong>excluding dividend and interest</strong>, in the <strong>current year</strong>.</li>
+                            <li><strong>Employees who are not eligible for</strong> the scheme are those whose income exceeds the maximum threshold.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                        <h3 class="text-2xl font-semibold text-emerald-400 mb-4">Application Process</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-300">
+                            <li><strong>How to benefit?</strong>: **One can claim** the benefit.</li>
+                            <li><strong>All application must be made online on the RA website</strong>.</li>
+                            <li><strong>Information required</strong>: Applicant's <strong>NIC Number</strong>, <strong>Employer’s Registration Number (ERN)</strong>, and <strong>Bank Account Number</strong>.</li>
+                            <li>For assistance, you can call the <strong>Help Desk on 0800 6000 to inquire</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive -->
+                <div class="space-y-6">
+                    <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                        <h3 class="text-2xl font-semibold text-emerald-400 mb-4">Interactive Allowance Calculator</h3>
+                        <p class="text-gray-400 mb-4">Enter your total monthly earnings to see your estimated allowance.</p>
+                        <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-2 sm:space-y-0">
+                            <input type="number" id="nit-earnings" placeholder="Enter monthly earnings (e.g., 6000)" class="flex-grow p-3 border border-zinc-700 bg-zinc-800 text-gray-200 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
+                            <button id="nit-calculate-btn" class="bg-emerald-600 text-white font-semibold py-3 px-6 rounded-md shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">Calculate</button>
+                        </div>
+                        <div id="nit-result" class="mt-4 text-center text-xl font-bold text-green-400 h-8"></div>
+                    </div>
+
+                    <div class="bg-zinc-900 p-6 rounded-lg shadow-xl border border-zinc-800">
+                        <h3 class="text-2xl font-semibold text-emerald-400 mb-4">Allowance Payable Schedule</h3>
+                        <div class="chart-container">
+                            <canvas id="nitChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (Deepest Black) -->
+    <footer class="bg-black text-gray-500 mt-16 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 Interactive Financial Guide. This is a conceptual application based on provided data.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Mobile Navigation ---
+            const mobileNav = document.getElementById('mobile-nav');
+            if (mobileNav) {
+                mobileNav.addEventListener('change', (e) => {
+                    window.location.hash = e.target.value;
+                });
+            }
+
+            // --- Tax Tabbed Interface ---
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    tabContents.forEach(content => {
+                        if (content.id === tabId) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // --- NIT Allowance Calculator ---
+            const calculateBtn = document.getElementById('nit-calculate-btn');
+            const earningsInput = document.getElementById('nit-earnings');
+            const resultDisplay = document.getElementById('nit-result');
+
+            if (calculateBtn) {
+                calculateBtn.addEventListener('click', () => {
+                    const earnings = parseFloat(earningsInput.value);
+                    let allowance = 0;
+                    let message = "";
+
+                    if (isNaN(earnings) || earnings < 0) {
+                        message = "Please enter a valid number.";
+                        allowance = 0;
+                    } else if (earnings <= 5000) {
+                        allowance = 1000;
+                    } else if (earnings <= 7000) {
+                        allowance = 800;
+                    } else if (earnings <= 9000) {
+                        allowance = 500;
+                    } else if (earnings <= 9750) {
+                        allowance = 250;
+                    } else if (earnings <= 9900) {
+                        allowance = 100;
+                    } else {
+                        allowance = 0;
+                    }
+
+                    if (isNaN(earnings)) {
+                         // Uses red for error messages
+                         resultDisplay.innerHTML = `<span class="text-red-400">${message}</span>`;
+                    } else if (allowance > 0) {
+                        // Keeps green for success/positive allowance
+                        resultDisplay.innerHTML = `Your estimated allowance is: <span class="text-green-400">Rs ${allowance.toLocaleString()}</span>`;
+                    } else {
+                        resultDisplay.innerHTML = `<span class="text-gray-400">Earnings are above the threshold for allowance.</span>`;
+                    }
+                });
+            }
+
+            // --- NIT Allowance Chart ---
+            const ctx = document.getElementById('nitChart');
+            if (ctx) {
+                const nitChart = new Chart(ctx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: [
+                            '<= Rs 5,000',
+                            'Rs 5,001-7,000',
+                            'Rs 7,001-9,000',
+                            'Rs 9,001-9,750',
+                            'Rs 9,751-9,900'
+                        ],
+                        datasets: [{
+                            label: 'Monthly Allowance (Rs)',
+                            data: [1000, 800, 500, 250, 100],
+                            // Updated colors to emerald shades
+                            backgroundColor: [
+                                'rgba(52, 211, 153, 0.7)', // emerald-400
+                                'rgba(103, 232, 249, 0.7)', // cyan-300
+                                'rgba(167, 243, 208, 0.7)', // emerald-200
+                                'rgba(209, 250, 229, 0.7)', // emerald-100
+                                'rgba(220, 252, 231, 0.7)' // green-100
+                            ],
+                            borderColor: [
+                                'rgba(52, 211, 153, 1)',
+                                'rgba(103, 232, 249, 1)',
+                                'rgba(167, 243, 208, 1)',
+                                'rgba(209, 250, 229, 1)',
+                                'rgba(220, 252, 231, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Allowance (Rs)',
+                                    color: '#cbd5e1' /* slate-300 for dark mode */
+                                },
+                                ticks: {
+                                    color: '#cbd5e1' /* slate-300 for dark mode */
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)' /* Light grid lines */
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Monthly Earnings Bracket',
+                                    color: '#cbd5e1' /* slate-300 for dark mode */
+                                },
+                                ticks: {
+                                    color: '#cbd5e1' /* slate-300 for dark mode */
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)' /* Light grid lines */
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += 'Rs ' + context.parsed.y.toLocaleString();
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
